@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Hungry -ing Fish! - Grammar & Roots Game</title>
+    <!-- Tailwind CSS for rich modern styles -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for friendly, readable rounded typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            user-select: none;
+            overflow-x: hidden;
+        }
+        /* Underwater bubble animation */
+        @keyframes floatBubble {
+            0% { transform: translateY(100vh) scale(0.8); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+        .bubble {
+            position: absolute;
+            bottom: -50px;
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatBubble 12s infinite linear;
+        }
+        /* Wave animation at the top */
+        @keyframes wave {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            50% { transform: translateY(-10px) scaleY(1.05); }
+        }
+        .wave-bg {
+            animation: wave 4s ease-in-out infinite;
+        }
+        /* Fish swimming idle animation */
+        @keyframes fishSwim {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(-2deg); }
+        }
+        .fish-idle {
+            animation: fishSwim 3s ease-in-out infinite;
+        }
+        /* Shake animation for wrong answers */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        .shake-effect {
+            animation: shake 0.5s ease-in-out;
+        }
+        /* Deep water background gradient */
+        .ocean-gradient {
+            background: linear-gradient(180deg, #10b981 0%, #0284c7 30%, #0369a1 70%, #0f172a 100%);
+        }
+    </style>
+</head>
+<body class="ocean-gradient min-h-screen text-white relative flex flex-col justify-between overflow-y-auto">
+
+    <!-- Ambient Underwater Bubbles Container -->
+    <div id="bubble-container" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- MAIN GAME CONTAINER -->
+    <main class="relative z-10 w-full max-w-4xl mx-auto px-4 py-4 md:py-6 flex-grow flex flex-col justify-between min-h-screen">
+        
+        <!-- HEADER SECTION -->
+        <header class="flex items-center justify-between bg-sky-900/40 backdrop-blur-md p-4 rounded-2xl border border-sky-400/30 shadow-lg mb-4">
+            <div class="flex items-center gap-3">
+                <button onclick="backToMenu()" class="bg-amber-400 text-sky-950 font-bold p-2.5 rounded-xl text-sm shadow-md flex items-center justify-center hover:bg-amber-300 transition-all uppercase tracking-wider">
+                    🐟 <span>Menu</span>
+                </button>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-amber-300 drop-shadow">The Hungry -ing Fish!</h1>
+                    <p class="text-xs text-sky-200">Help the "-ing" fish master spelling and root verbs!</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <!-- Sound Toggle -->
+                <button id="sound-btn" onclick="toggleSound()" class="p-2.5 bg-sky-800/80 hover:bg-sky-700 rounded-xl border border-sky-300/30 transition-all flex items-center justify-center">
+                    <span id="sound-icon" class="text-xl">🔊</span>
+                </button>
+                <!-- Score Counter -->
+                <div class="bg-sky-950/80 border border-amber-400/50 rounded-xl px-4 py-1.5 text-center shadow-inner">
+                    <span class="text-xs block text-sky-300 uppercase tracking-widest font-semibold">Stars</span>
+                    <span id="score-val" class="text-xl md:text-2xl font-bold text-amber-400">⭐ 0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- START / WELCOME SCREEN -->
+        <section id="start-screen" class="my-auto py-4 md:py-8 text-center flex flex-col items-center justify-center max-w-2xl mx-auto w-full">
+            <div class="relative w-44 h-32 md:w-56 md:h-40 mb-4 fish-idle">
+                <!-- Cute SVG "-ing" Fish Illustration -->
+                <svg viewBox="0 0 200 150" class="w-full h-full drop-shadow-2xl">
+                    <defs>
+                        <linearGradient id="fishGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#38bdf8" />
+                            <stop offset="100%" stop-color="#0284c7" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Tail -->
+                    <path d="M 140 75 L 185 40 L 175 75 L 185 110 Z" fill="url(#fishGrad)" stroke="#7dd3fc" stroke-width="3" stroke-linejoin="round" />
+                    <!-- Body -->
+                    <path d="M 40 75 C 60 20, 150 30, 150 75 C 150 120, 60 130, 40 75 Z" fill="url(#fishGrad)" stroke="#7dd3fc" stroke-width="4" />
+                    <!-- Eye -->
+                    <circle cx="70" cy="60" r="12" fill="white" />
+                    <circle cx="74" cy="58" r="6" fill="#0f172a" />
+                    <circle cx="76" cy="55" r="2.5" fill="white" />
+                    <!-- Cheek -->
+                    <circle cx="65" cy="80" r="7" fill="#f43f5e" opacity="0.5" />
+                    <!-- Side text "-ing" -->
+                    <text x="95" y="83" font-family="'Fredoka', sans-serif" font-weight="bold" font-size="22" fill="#fef08a" text-anchor="middle">ing</text>
+                    <!-- Mouth (happy open mouth) -->
+                    <path d="M 42 76 Q 50 82 45 90" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
+                    <!-- Crown/Fin -->
+                    <path d="M 90 42 Q 100 20 115 40" fill="none" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round" />
+                </svg>
+            </div>
+
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white mb-2 drop-shadow">Choose Your Ocean Mission!</h2>
+            <p class="text-sky-200 text-sm md:text-base mb-6 max-w-lg">
+                The "-ing" Fish is ready to learn with you. Select a game mode to begin your grammar adventure!
+            </p>
+
+            <!-- MISSION MODE BUTTONS -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full mb-6">
+                <!-- Mode 1 Card: Feed the Fish -->
+                <button onclick="startGame('feed')" class="group p-5 bg-gradient-to-br from-sky-900/60 to-sky-950/80 border-2 border-sky-400/40 hover:border-amber-400 rounded-2xl shadow-xl transition-all hover:scale-[1.02] text-left flex flex-col justify-between">
+                    <div class="mb-4">
+                        <span class="text-3xl block mb-2">🍽️</span>
+                        <h3 class="text-lg md:text-xl font-bold text-amber-300">Mode 1: Feed the Fish!</h3>
+                        <p class="text-xs md:text-sm text-sky-100/90 mt-1">
+                            We give you a root word (like <strong class="text-white">hide</strong>). Choose the correct <strong class="text-amber-300">-ing</strong> form. Watch out! The fish eats the silent <strong class="underline">e</strong>! If there is no <strong class="underline">e</strong>, keep all the letters!
+                        </p>
+                    </div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-3 py-1 rounded-md self-start border border-amber-400/20 group-hover:bg-amber-400 group-hover:text-sky-950">
+                        Play Feeding Mode →
+                    </span>
+                </button>
+
+                <!-- Mode 2 Card: Rescue the Root -->
+                <button onclick="startGame('rescue')" class="group p-5 bg-gradient-to-br from-emerald-950/60 to-emerald-900/80 border-2 border-emerald-400/40 hover:border-emerald-300 rounded-2xl shadow-xl transition-all hover:scale-[1.02] text-left flex flex-col justify-between">
+                    <div class="mb-4">
+                        <span class="text-3xl block mb-2">🧪</span>
+                        <h3 class="text-lg md:text-xl font-bold text-emerald-300">Mode 2: Rescue the Root!</h3>
+                        <p class="text-xs md:text-sm text-sky-100/90 mt-1">
+                            We show you the <strong class="text-amber-300">-ing</strong> verb (like <strong class="text-white">having</strong>). You must find its original base word! Did it drop a silent <strong class="underline">e</strong>?
+                        </p>
+                    </div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300 bg-emerald-400/10 px-3 py-1 rounded-md self-start border border-emerald-400/20 group-hover:bg-emerald-300 group-hover:text-emerald-950">
+                        Play Rescue Mode →
+                    </span>
+                </button>
+            </div>
+
+            <!-- EDUCATIONAL GRAMMAR REMINDER CARD -->
+            <div class="bg-sky-950/70 border border-sky-400/40 p-4 rounded-xl shadow-2xl text-left w-full">
+                <p class="text-amber-200 text-xs md:text-sm font-semibold">
+                    💡 THE SILENT-E SPELLING RULE:
+                </p>
+                <p class="text-sky-200 text-xs mt-1">
+                    If an action word ends with a silent <strong class="text-white font-bold">"e"</strong>, we drop the "e" before attaching the <strong class="text-amber-300 font-bold">"-ing"</strong> suffix! (Example: writ<span class="text-rose-400 line-through">e</span> + ing = writing). Otherwise, we keep all standard letters!
+                </p>
+            </div>
+        </section>
+
+        <!-- GAMEBOARD SCREEN -->
+        <section id="game-screen" class="hidden my-auto py-4 flex flex-col justify-between flex-grow gap-6">
+            
+            <!-- Progress Tracker & Educational Tip -->
+            <div class="w-full">
+                <!-- Level Indicator Dots -->
+                <div class="flex justify-between items-center mb-3">
+                    <span id="mode-badge" class="text-xs font-semibold tracking-wider text-amber-300 bg-amber-400/10 border border-amber-400/30 px-3 py-1 rounded-full uppercase">Mode Name</span>
+                    <span id="level-indicator" class="text-sm font-bold text-sky-200">Verb 1 of 13</span>
+                </div>
+                <div class="flex gap-2 h-3 bg-sky-950/80 rounded-full p-0.5 border border-sky-700/50 shadow-inner overflow-hidden" id="progress-bar-container">
+                    <!-- Dots will be loaded dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- THE THEATRE AREA (Animation & Word Stage) -->
+            <div class="relative bg-sky-900/50 border border-sky-400/40 rounded-3xl p-6 md:p-8 min-h-[260px] flex flex-col justify-center items-center shadow-2xl overflow-hidden">
+                <!-- Water currents pattern decoration -->
+                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-sky-400/10 via-transparent to-transparent pointer-events-none"></div>
+                
+                <!-- Word Stage Container -->
+                <div class="z-10 flex flex-col items-center justify-center w-full relative">
+                    <!-- Small instruction label above the word -->
+                    <div id="instruction-hint" class="text-xs uppercase tracking-widest text-sky-300 font-semibold mb-4 bg-sky-950/40 px-3 py-1 rounded-full border border-sky-500/20">
+                        Convert this verb:
+                    </div>
+
+                    <!-- Base Word Stage with letters -->
+                    <div id="word-stage" class="flex justify-center items-end text-5xl md:text-7xl font-extrabold tracking-wide mb-8 select-none">
+                        <!-- Filled by JS -->
+                    </div>
+
+                    <!-- Animated Fish Character Stage (Swims around, eats "e", or spits "e") -->
+                    <div id="anim-fish-wrapper" class="absolute right-4 md:right-12 top-1/2 -translate-y-1/2 w-44 h-28 pointer-events-none transition-all duration-1000 ease-in-out fish-idle opacity-90">
+                        <svg viewBox="0 0 200 150" class="w-full h-full">
+                            <path d="M 140 75 L 185 40 L 175 75 L 185 110 Z" fill="url(#fishGrad)" stroke="#7dd3fc" stroke-width="3" stroke-linejoin="round" />
+                            <path d="M 40 75 C 60 20, 150 30, 150 75 C 150 120, 60 130, 40 75 Z" fill="url(#fishGrad)" stroke="#7dd3fc" stroke-width="4" />
+                            <circle cx="70" cy="60" r="12" fill="white" />
+                            <circle cx="74" cy="58" r="6" fill="#0f172a" />
+                            <circle cx="76" cy="55" r="2.5" fill="white" />
+                            <circle cx="65" cy="80" r="7" fill="#f43f5e" opacity="0.5" />
+                            <text x="95" y="83" font-family="'Fredoka', sans-serif" font-weight="bold" font-size="22" fill="#fef08a" text-anchor="middle">ing</text>
+                            <path id="fish-mouth-path" d="M 42 76 Q 50 82 45 90" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
+                        </svg>
+                    </div>
+
+                    <!-- Decorative feedback bubble next to word -->
+                    <span id="feedback-pop" class="absolute text-xl font-bold text-amber-300 opacity-0 transition-all duration-500 scale-50 bg-sky-950 border border-amber-400 px-4 py-1.5 rounded-full shadow-lg z-20 pointer-events-none">
+                        Yum! 😋
+                    </span>
+                </div>
+            </div>
+
+            <!-- OPTIONS / BUBBLES SELECTOR SECTION -->
+            <div class="flex flex-col gap-4 w-full max-w-2xl mx-auto">
+                <p id="option-prompt-text" class="text-center text-sm md:text-base font-medium text-sky-200">
+                    Which one is the correct option?
+                </p>
+
+                <!-- Action Button Grid (Bubbles) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Option A Button -->
+                    <button id="option-a-btn" onclick="checkAnswer('A')" class="group relative flex items-center justify-between p-5 bg-sky-800/40 hover:bg-sky-700/60 active:scale-95 border-2 border-sky-400/40 hover:border-amber-400 rounded-2xl shadow-xl transition-all duration-200 text-left overflow-hidden">
+                        <div class="flex items-center gap-4">
+                            <span class="w-10 h-10 rounded-full bg-sky-950/80 border border-sky-400 flex items-center justify-center font-bold text-sky-300 text-lg group-hover:bg-amber-400 group-hover:text-sky-950 transition-colors">A</span>
+                            <span id="option-a-text" class="text-2xl md:text-3xl font-extrabold tracking-wide text-white">option-a</span>
+                        </div>
+                        <span class="text-2xl opacity-0 group-hover:opacity-100 transition-opacity">🫧</span>
+                    </button>
+
+                    <!-- Option B Button -->
+                    <button id="option-b-btn" onclick="checkAnswer('B')" class="group relative flex items-center justify-between p-5 bg-sky-800/40 hover:bg-sky-700/60 active:scale-95 border-2 border-sky-400/40 hover:border-amber-400 rounded-2xl shadow-xl transition-all duration-200 text-left overflow-hidden">
+                        <div class="flex items-center gap-4">
+                            <span class="w-10 h-10 rounded-full bg-sky-950/80 border border-sky-400 flex items-center justify-center font-bold text-sky-300 text-lg group-hover:bg-amber-400 group-hover:text-sky-950 transition-colors">B</span>
+                            <span id="option-b-text" class="text-2xl md:text-3xl font-extrabold tracking-wide text-white">option-b</span>
+                        </div>
+                        <span class="text-2xl opacity-0 group-hover:opacity-100 transition-opacity">🫧</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- DYNAMIC EDUCATIONAL FEEDBACK CARD -->
+            <div id="feedback-card" class="hidden transform transition-all duration-300 scale-95 opacity-0 bg-gradient-to-r from-emerald-950 to-teal-900 border-2 border-emerald-400 p-5 rounded-2xl shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4 text-left">
+                    <span class="text-4xl" id="feedback-emoji">🎉</span>
+                    <div>
+                        <h4 class="text-lg font-bold text-emerald-300" id="feedback-title">Perfect!</h4>
+                        <p class="text-xs md:text-sm text-sky-100" id="feedback-desc">Feedback goes here.</p>
+                    </div>
+                </div>
+                <button id="next-btn" onclick="nextQuestion()" class="w-full md:w-auto px-6 py-3 bg-emerald-400 hover:bg-emerald-300 active:scale-95 text-emerald-950 font-bold rounded-xl shadow-md transition-all duration-150 flex items-center justify-center gap-2">
+                    Next Word <span class="text-lg">➔</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- END / SUMMARY SCREEN -->
+        <section id="end-screen" class="hidden my-auto py-8 text-center max-w-xl mx-auto flex flex-col items-center">
+            <div class="text-6xl mb-4">🏆</div>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-amber-300 mb-2 drop-shadow">Fantastic Swimming!</h2>
+            <p class="text-sky-100 text-base md:text-lg mb-6">You successfully completed your grammar challenge!</p>
+
+            <!-- Final Stars Display -->
+            <div class="bg-sky-950/80 border-2 border-amber-400/50 rounded-3xl p-6 shadow-2xl w-full mb-8 space-y-4">
+                <div class="text-xs text-sky-400 uppercase tracking-widest font-semibold">Your Final Score</div>
+                <div class="text-5xl font-black text-amber-400" id="final-score-val">⭐ 13 / 13</div>
+                <div id="final-star-rating" class="text-3xl">⭐⭐⭐⭐⭐</div>
+                
+                <p id="final-message" class="text-sky-200 text-sm md:text-base italic pt-2">
+                    You're a master of verb transformation spelling rules!
+                </p>
+            </div>
+
+            <!-- List of verbs mastered -->
+            <div class="w-full bg-sky-900/40 rounded-2xl p-5 border border-sky-600/30 text-left mb-8">
+                <h4 class="text-sm font-bold text-sky-300 uppercase tracking-widest mb-3 text-center">Spelling Rules Mastered:</h4>
+                <div class="grid grid-cols-2 gap-2 text-xs md:text-sm text-sky-100">
+                    <div class="bg-sky-950/50 p-2.5 rounded-lg border border-sky-700/30">
+                        <strong class="text-amber-300 block">No E-Drop:</strong>
+                        play ➔ playing<br>
+                        draw ➔ drawing<br>
+                        read ➔ reading<br>
+                        paint ➔ painting<br>
+                        throw ➔ throwing<br>
+                        drink ➔ drinking<br>
+                        eat ➔ eating
+                    </div>
+                    <div class="bg-rose-950/40 p-2.5 rounded-lg border border-rose-800/30">
+                        <strong class="text-rose-300 block">🍴 Drops the "E":</strong>
+                        hide ➔ hid<del class="text-rose-400">e</del>ing<br>
+                        write ➔ writ<del class="text-rose-400">e</del>ing<br>
+                        have ➔ hav<del class="text-rose-400">e</del>ing<br>
+                        ride ➔ rid<del class="text-rose-400">e</del>ing<br>
+                        dance ➔ danc<del class="text-rose-400">e</del>ing<br>
+                        take ➔ tak<del class="text-rose-400">e</del>ing
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 w-full">
+                <button onclick="backToMenu()" class="flex-1 px-6 py-3.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-sky-950 font-bold text-lg rounded-xl shadow-lg transition-all active:scale-95 border-b-4 border-orange-700">
+                    Choose Another Mission 🔄
+                </button>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="mt-8 text-center text-xs text-sky-300/80 relative z-10 border-t border-sky-900/60 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>Rule: Keep an eye out for final silent "e"! The "-ing" fish is always hungry.</p>
+            <p>© 2026 Interactive grammar classroom. Made for joyful learning.</p>
+        </footer>
+    </main>
+
+    <script>
+        // --- WORD DATABASE ---
+        // 13 key verbs configured with incorrect options for both base mode and ing mode
+        const QUESTION_DATABASE = [
+            {
+                base: "play",
+                correct: "playing",
+                wrong: "plaing", // Taken out the last letter (y) + ing
+                baseWrong: "playe",
+                dropsE: false,
+                hint: "There is no 'e' at the end of 'play'. The '-ing' fish just attaches smoothly!"
+            },
+            {
+                base: "draw",
+                correct: "drawing",
+                wrong: "draing", // Taken out the last letter (w) + ing
+                baseWrong: "drawe",
+                dropsE: false,
+                hint: "No 'e' to eat here! 'draw' simply gets '-ing' added directly to it."
+            },
+            {
+                base: "hide",
+                correct: "hiding",
+                wrong: "hideing", // Silent 'e' word: Correct drops the letter, wrong keeps it!
+                baseWrong: "hid",
+                dropsE: true,
+                hint: "'hide' ends with a silent 'e'! The '-ing' fish eats that 'e' right up!"
+            },
+            {
+                base: "read",
+                correct: "reading",
+                wrong: "reaing", // Taken out the last letter (d) + ing
+                baseWrong: "reade",
+                dropsE: false,
+                hint: "'read' ends in 'd', so no 'e' needs to be dropped! Simple addition."
+            },
+            {
+                base: "paint",
+                correct: "painting",
+                wrong: "paining", // Taken out the last letter (t) + ing
+                baseWrong: "painte",
+                dropsE: false,
+                hint: "No silent 'e' at the end of 'paint'. It transforms into 'painting'."
+            },
+            {
+                base: "write",
+                correct: "writing",
+                wrong: "writeing", // Silent 'e' word: Correct drops the letter, wrong keeps it!
+                baseWrong: "writ",
+                dropsE: true,
+                hint: "'write' ends with a silent 'e'. The '-ing' fish munches the 'e' away!"
+            },
+            {
+                base: "have",
+                correct: "having",
+                wrong: "haveing", // Silent 'e' word: Correct drops the letter, wrong keeps it!
+                baseWrong: "hav",
+                dropsE: true,
+                hint: "'have' ends in silent 'e'. Chomp! The 'e' is gone, leaving 'having'!"
+            },
+            {
+                base: "eat",
+                correct: "eating",
+                wrong: "eaing", // Taken out the last letter (t) + ing
+                baseWrong: "eate",
+                dropsE: false,
+                hint: "'eat' ends in a consonant 't'. Simple '+ ing' is used here!"
+            },
+            {
+                base: "throw",
+                correct: "throwing",
+                wrong: "throing", // Taken out the last letter (w) + ing
+                baseWrong: "throwe",
+                dropsE: false,
+                hint: "'throw' ends in 'w'. No 'e' is present to eat, so it is just 'throwing'."
+            },
+            {
+                base: "drink",
+                correct: "drinking",
+                wrong: "drining", // Taken out the last letter (k) + ing
+                baseWrong: "drinke",
+                dropsE: false,
+                hint: "No double consonants needed, and no 'e' to worry about! Simple 'drinking'."
+            },
+            {
+                base: "ride",
+                correct: "riding",
+                wrong: "rideing", // Silent 'e' word: Correct drops the letter, wrong keeps it!
+                baseWrong: "rid",
+                dropsE: true,
+                hint: "'ride' ends with a silent 'e'. The '-ing' fish eats that 'e' to make 'riding'!"
+            },
+            {
+                base: "dance",
+                correct: "dancing",
+                wrong: "danceing", // Silent 'e' word: Correct drops the letter, wrong keeps it!
+                baseWrong: "danc",
+                dropsE: true,
+                hint: "'dance' ends with a silent 'e'. Let's drop the 'e' before adding '-ing'!"
+            },
+            {
+                base: "take",
+                correct: "taking",
+                wrong: "takeing", // Silent 'e' word: Correct drops the letter, wrong keeps it!
+                baseWrong: "tak",
+                dropsE: true,
+                hint: "Drop the silent 'e' at the end of 'take' to get 'taking'!"
+            }
+        ];
+
+        // --- GAME STATE ---
+        let gameMode = "feed"; // 'feed' (base -> ing) or 'rescue' (ing -> base)
+        let currentLevel = 0;
+        let score = 0;
+        let isMuted = false;
+        let isAnsweringBlocked = false;
+
+        // --- WEB AUDIO ENGINE ---
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (isMuted) return;
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } else if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1);
+                osc.frequency.setValueAtTime(783.99, now + 0.2);
+                osc.frequency.setValueAtTime(1046.50, now + 0.3);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.linearRampToValueAtTime(110, now + 0.3);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'chomp') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(120, now + 0.15);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            } else if (type === 'spit') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(300, now + 0.25);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'victory') {
+                const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.type = 'sine';
+                    o.frequency.setValueAtTime(freq, now + (idx * 0.08));
+                    g.gain.setValueAtTime(0.15, now + (idx * 0.08));
+                    g.gain.exponentialRampToValueAtTime(0.01, now + (idx * 0.08) + 0.3);
+                    o.start(now + (idx * 0.08));
+                    o.stop(now + (idx * 0.08) + 0.35);
+                });
+            }
+        }
+
+        function toggleSound() {
+            isMuted = !isMuted;
+            document.getElementById('sound-icon').innerText = isMuted ? "🔇" : "🔊";
+            playSound('click');
+        }
+
+        // --- BACKGROUND AMBIENCE (BUBBLES) ---
+        function createAmbientBubbles() {
+            const container = document.getElementById('bubble-container');
+            const numBubbles = 15;
+            for (let i = 0; i < numBubbles; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 40 + 10;
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.animationDelay = `${Math.random() * 8}s`;
+                bubble.style.animationDuration = `${Math.random() * 6 + 8}s`;
+                container.appendChild(bubble);
+            }
+        }
+
+        // --- NAVIGATION & VIEWS ---
+        function startGame(selectedMode) {
+            playSound('click');
+            gameMode = selectedMode;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            currentLevel = 0;
+            score = 0;
+            updateScoreUI();
+            buildProgressDots();
+            loadQuestion();
+        }
+
+        function backToMenu() {
+            playSound('click');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score-val').innerText = `⭐ ${score}`;
+        }
+
+        // Creates progress markers
+        function buildProgressDots() {
+            const container = document.getElementById('progress-bar-container');
+            container.innerHTML = '';
+            for (let i = 0; i < QUESTION_DATABASE.length; i++) {
+                const dot = document.createElement('div');
+                dot.id = `dot-${i}`;
+                dot.className = "flex-1 rounded-full transition-all duration-300 bg-sky-950 border border-sky-800";
+                container.appendChild(dot);
+            }
+        }
+
+        // --- WORD LOADING & ASSEMBLY ---
+        function loadQuestion() {
+            isAnsweringBlocked = false;
+            
+            const feedbackCard = document.getElementById('feedback-card');
+            feedbackCard.classList.add('hidden', 'scale-95', 'opacity-0');
+            
+            const optA = document.getElementById('option-a-btn');
+            const optB = document.getElementById('option-b-btn');
+            optA.disabled = false;
+            optB.disabled = false;
+            optA.className = optA.className.replace(/border-emerald-500|border-rose-500|bg-emerald-950\/20|bg-rose-950\/20/g, 'border-sky-400/40');
+            optB.className = optB.className.replace(/border-emerald-500|border-rose-500|bg-emerald-950\/20|bg-rose-950\/20/g, 'border-sky-400/40');
+
+            const data = QUESTION_DATABASE[currentLevel];
+            
+            // Set level header text and game mode badge
+            document.getElementById('level-indicator').innerText = `Verb ${currentLevel + 1} of ${QUESTION_DATABASE.length}`;
+            const badge = document.getElementById('mode-badge');
+            if (gameMode === "feed") {
+                badge.innerText = "🍽️ FEED THE FISH";
+                badge.className = "text-xs font-semibold tracking-wider text-amber-300 bg-amber-400/10 border border-amber-400/30 px-3 py-1 rounded-full uppercase";
+                document.getElementById('instruction-hint').innerText = "Convert this verb:";
+                document.getElementById('option-prompt-text').innerText = `Which is the correct verb + ing form?`;
+            } else {
+                badge.innerText = "🧪 RESCUE THE ROOT";
+                badge.className = "text-xs font-semibold tracking-wider text-emerald-300 bg-emerald-400/10 border border-emerald-400/30 px-3 py-1 rounded-full uppercase";
+                document.getElementById('instruction-hint').innerText = "Find the original base verb of:";
+                document.getElementById('option-prompt-text').innerText = `Which is the correct base word of this -ing form?`;
+            }
+            
+            // Highlight current step dot
+            for (let i = 0; i < QUESTION_DATABASE.length; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i === currentLevel) {
+                    dot.className = "flex-1 rounded-full bg-amber-400 border border-amber-300 scale-y-110 shadow-[0_0_8px_rgba(251,191,36,0.8)]";
+                } else if (i < currentLevel) {
+                    dot.className = "flex-1 rounded-full bg-emerald-500 border border-emerald-400";
+                } else {
+                    dot.className = "flex-1 rounded-full bg-sky-950 border border-sky-800";
+                }
+            }
+
+            // Build base word display
+            const stage = document.getElementById('word-stage');
+            stage.innerHTML = '';
+            
+            if (gameMode === "feed") {
+                // Mode 1: Display base word
+                const baseWord = data.base;
+                for (let i = 0; i < baseWord.length; i++) {
+                    const char = baseWord[i];
+                    const letterSpan = document.createElement('span');
+                    letterSpan.innerText = char;
+                    letterSpan.className = "transition-all duration-500 inline-block";
+                    
+                    if (data.dropsE && i === baseWord.length - 1 && char.toLowerCase() === 'e') {
+                        letterSpan.id = "letter-e";
+                        letterSpan.className += " text-amber-300 font-bold drop-shadow-[0_2px_8px_rgba(251,191,36,0.5)] border-b-2 border-dashed border-amber-300";
+                    }
+                    stage.appendChild(letterSpan);
+                }
+
+                // Options are correct / wrong -ing forms
+                const shouldSwap = Math.random() > 0.5;
+                const textA = shouldSwap ? data.wrong : data.correct;
+                const textB = shouldSwap ? data.correct : data.wrong;
+                
+                document.getElementById('option-a-text').innerText = textA;
+                document.getElementById('option-b-text').innerText = textB;
+                stage.setAttribute('data-correct-btn', shouldSwap ? 'B' : 'A');
+
+            } else {
+                // Mode 2: Display -ing form on the stage
+                const ingWord = data.correct;
+                for (let i = 0; i < ingWord.length; i++) {
+                    const char = ingWord[i];
+                    const letterSpan = document.createElement('span');
+                    letterSpan.innerText = char;
+                    letterSpan.className = "transition-all duration-500 inline-block";
+                    
+                    // Highlight the 'ing' suffix to draw focus to the word boundary
+                    if (i >= ingWord.length - 3) {
+                        letterSpan.className += " text-amber-300";
+                    }
+                    stage.appendChild(letterSpan);
+                }
+
+                // Options are correct base / incorrect base
+                const shouldSwap = Math.random() > 0.5;
+                const textA = shouldSwap ? data.baseWrong : data.base;
+                const textB = shouldSwap ? data.base : data.baseWrong;
+                
+                document.getElementById('option-a-text').innerText = textA;
+                document.getElementById('option-b-text').innerText = textB;
+                stage.setAttribute('data-correct-btn', shouldSwap ? 'B' : 'A');
+            }
+
+            // Reset "-ing" fish character position to its idle state
+            const fishWrapper = document.getElementById('anim-fish-wrapper');
+            fishWrapper.className = "absolute right-4 md:right-12 top-1/2 -translate-y-1/2 w-44 h-28 pointer-events-none transition-all duration-1000 ease-in-out fish-idle opacity-90";
+            fishWrapper.style.transform = '';
+            
+            // Reset mouth path to happy mouth
+            document.getElementById('fish-mouth-path').setAttribute('d', 'M 42 76 Q 50 82 45 90');
+        }
+
+        // --- ANSWER CHECKING & ANIMATION TIMELINE ---
+        function checkAnswer(chosenOption) {
+            if (isAnsweringBlocked) return;
+            isAnsweringBlocked = true;
+
+            const stage = document.getElementById('word-stage');
+            const correctOption = stage.getAttribute('data-correct-btn');
+            const currentData = QUESTION_DATABASE[currentLevel];
+
+            const btnA = document.getElementById('option-a-btn');
+            const btnB = document.getElementById('option-b-btn');
+
+            if (chosenOption === correctOption) {
+                // --- CORRECT ANSWER FLOW ---
+                score++;
+                updateScoreUI();
+                playSound('correct');
+
+                if (correctOption === 'A') {
+                    btnA.className = btnA.className.replace('border-sky-400/40', 'border-emerald-500 bg-emerald-950/20');
+                } else {
+                    btnB.className = btnB.className.replace('border-sky-400/40', 'border-emerald-500 bg-emerald-950/20');
+                }
+
+                triggerAnimationTimeline(currentData.dropsE, true);
+
+            } else {
+                // --- INCORRECT ANSWER FLOW ---
+                playSound('wrong');
+                
+                const wrongBtn = chosenOption === 'A' ? btnA : btnB;
+                const rightBtn = chosenOption === 'A' ? btnB : btnA;
+
+                wrongBtn.className = wrongBtn.className.replace('border-sky-400/40', 'border-rose-500 bg-rose-950/20');
+                wrongBtn.classList.add('shake-effect');
+                
+                setTimeout(() => {
+                    wrongBtn.classList.remove('shake-effect');
+                    rightBtn.className = rightBtn.className.replace('border-sky-400/40', 'border-emerald-500 bg-emerald-950/20');
+                    
+                    triggerAnimationTimeline(currentData.dropsE, false);
+                }, 600);
+            }
+        }
+
+        // Distributes correct physical response animations based on active Game Mode
+        function triggerAnimationTimeline(isEDrop, answeredCorrectly) {
+            if (gameMode === "feed") {
+                triggerFishEatingAnimation(isEDrop);
+            } else {
+                triggerFishSpittingAnimation(isEDrop);
+            }
+        }
+
+        // Mode 1: Fish swims forward and chomps down on the silent "e"
+        function triggerFishEatingAnimation(isEDrop) {
+            const fish = document.getElementById('anim-fish-wrapper');
+            const eLetter = document.getElementById('letter-e');
+            const feedbackPop = document.getElementById('feedback-pop');
+
+            fish.classList.remove('fish-idle');
+
+            if (isEDrop && eLetter) {
+                const eRect = eLetter.getBoundingClientRect();
+                const stageRect = document.getElementById('word-stage').getBoundingClientRect();
+                const distanceX = eRect.left - stageRect.right + 40; 
+                
+                // Open mouth path
+                document.getElementById('fish-mouth-path').setAttribute('d', 'M 42 65 Q 65 75 42 85');
+                
+                fish.style.transform = `translate(${distanceX}px, -45%) scale(1.15)`;
+                
+                setTimeout(() => {
+                    playSound('chomp');
+                    
+                    // Closed/chewing mouth
+                    document.getElementById('fish-mouth-path').setAttribute('d', 'M 42 75 Q 48 75 42 75');
+                    fish.style.transform = `translate(${distanceX}px, -45%) scale(0.9)`;
+                    
+                    eLetter.style.transform = 'translateY(-20px) scale(0)';
+                    eLetter.style.opacity = '0';
+                    
+                    feedbackPop.style.left = `${eRect.left - stageRect.left}px`;
+                    feedbackPop.style.top = `-20px`;
+                    feedbackPop.innerText = "Yum! 😋";
+                    feedbackPop.classList.remove('opacity-0', 'scale-50');
+                    feedbackPop.classList.add('opacity-100', 'scale-100');
+
+                    setTimeout(() => {
+                        assembleSuccessState(true);
+                    }, 600);
+
+                }, 900);
+
+            } else {
+                fish.style.transform = `translateX(-10px) scale(1.1)`;
+                setTimeout(() => {
+                    playSound('chomp');
+                    assembleSuccessState(false);
+                }, 600);
+            }
+        }
+
+        // Mode 2: Fish spits the silent "e" back into the base word when it is rescued!
+        function triggerFishSpittingAnimation(isEDrop) {
+            const fish = document.getElementById('anim-fish-wrapper');
+            const feedbackPop = document.getElementById('feedback-pop');
+
+            fish.classList.remove('fish-idle');
+
+            if (isEDrop) {
+                // Spit animation: fish moves slightly forward, opens wide, and shoots out a bubbly 'e'
+                fish.style.transform = `translateX(-15px) scale(1.15)`;
+                
+                setTimeout(() => {
+                    // Open mouth wide to spit
+                    document.getElementById('fish-mouth-path').setAttribute('d', 'M 42 60 Q 70 75 42 90');
+                    playSound('spit');
+
+                    // Create a dynamic flying letter "e" that spawns from the fish mouth and shoots to the left
+                    const flyingE = document.createElement('div');
+                    flyingE.innerText = 'e';
+                    flyingE.className = 'absolute text-amber-300 font-extrabold text-5xl transition-all duration-700 ease-out z-30 pointer-events-none drop-shadow-[0_2px_8px_rgba(251,191,36,0.8)]';
+                    flyingE.style.right = '120px';
+                    flyingE.style.top = '40%';
+                    document.getElementById('word-stage').appendChild(flyingE);
+
+                    // Animate the flying "e" shooting into the word stage
+                    setTimeout(() => {
+                        flyingE.style.transform = 'translateX(-180px) translateY(-10px) rotate(-360deg) scale(1.2)';
+                    }, 50);
+
+                    // Happy wiggle backward
+                    fish.style.transform = `translateX(40px) scale(0.95)`;
+                    document.getElementById('fish-mouth-path').setAttribute('d', 'M 42 76 Q 50 82 45 90'); // back to happy
+
+                    setTimeout(() => {
+                        flyingE.remove();
+                        assembleSuccessState(true);
+                    }, 750);
+
+                }, 500);
+
+            } else {
+                // No 'e' dropped root: simple wiggle
+                fish.style.transform = `translateX(20px) scale(1.05)`;
+                setTimeout(() => {
+                    assembleSuccessState(false);
+                }, 500);
+            }
+        }
+
+        // Updates the Stage to show spelling results and pops up the educational tip panel
+        function assembleSuccessState(didEatE) {
+            const currentData = QUESTION_DATABASE[currentLevel];
+            const feedbackCard = document.getElementById('feedback-card');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+            const feedbackEmoji = document.getElementById('feedback-emoji');
+            
+            const stage = document.getElementById('word-stage');
+
+            if (gameMode === "feed") {
+                // Render suffix joined spelling
+                stage.innerHTML = `<span class="text-white">${currentData.correct.substring(0, currentData.correct.length - 3)}</span><span class="text-amber-400 font-extrabold animate-pulse">ing</span>`;
+
+                if (didEatE) {
+                    feedbackTitle.innerText = "Yum! Silent 'E' Eaten!";
+                    feedbackDesc.innerText = `The '-ing' fish munched the silent 'e' at the end of '${currentData.base}' to correctly spell '${currentData.correct}'!`;
+                    feedbackEmoji.innerText = "😋";
+                    feedbackCard.className = feedbackCard.className.replace(/from-\w+-950 to-\w+-900|border-\w+-400/g, 'from-amber-950 to-amber-900 border-amber-400');
+                } else {
+                    feedbackTitle.innerText = "Perfect Fit!";
+                    feedbackDesc.innerText = `There was no silent 'e' to drop, so the '-ing' fish just tagged along behind '${currentData.base}'!`;
+                    feedbackEmoji.innerText = "🐠";
+                    feedbackCard.className = feedbackCard.className.replace(/from-\w+-950 to-\w+-900|border-\w+-400/g, 'from-emerald-950 to-emerald-900 border-emerald-400');
+                }
+            } else {
+                // Render root rescued spelling
+                stage.innerHTML = `<span class="text-emerald-300 font-extrabold animate-pulse">${currentData.base}</span>`;
+
+                if (didEatE) {
+                    feedbackTitle.innerText = "E-Rescue Success!";
+                    feedbackDesc.innerText = `You correctly rescued the silent 'e'! The '-ing' spelling is '${currentData.correct}', which comes from the base word '${currentData.base}'!`;
+                    feedbackEmoji.innerText = "🧪";
+                    feedbackCard.className = feedbackCard.className.replace(/from-\w+-950 to-\w+-900|border-\w+-400/g, 'from-emerald-950 to-emerald-900 border-emerald-400');
+                } else {
+                    feedbackTitle.innerText = "Root Word Restored!";
+                    feedbackDesc.innerText = `Simple and clean! '${currentData.correct}' comes directly from '${currentData.base}' with no dropped letters.`;
+                    feedbackEmoji.innerText = "⚓";
+                    feedbackCard.className = feedbackCard.className.replace(/from-\w+-950 to-\w+-900|border-\w+-400/g, 'from-sky-950 to-sky-900 border-sky-400');
+                }
+            }
+
+            // Show feedback pane
+            feedbackCard.classList.remove('hidden');
+            setTimeout(() => {
+                feedbackCard.classList.remove('scale-95', 'opacity-0');
+            }, 50);
+        }
+
+        // Navigates to the next question or finishes the game
+        function nextQuestion() {
+            playSound('click');
+            currentLevel++;
+            
+            if (currentLevel < QUESTION_DATABASE.length) {
+                loadQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            playSound('victory');
+
+            document.getElementById('final-score-val').innerText = `⭐ ${score} / ${QUESTION_DATABASE.length}`;
+
+            const starRating = document.getElementById('final-star-rating');
+            const messageEl = document.getElementById('final-message');
+
+            if (score === QUESTION_DATABASE.length) {
+                starRating.innerText = "⭐⭐⭐⭐⭐";
+                messageEl.innerText = "Flawless grammar navigation! You masterfully understood both base and suffix spellings with the silent 'e' drop! True deep-sea champion! 🧜‍♂️🧜‍♀️";
+            } else if (score >= 10) {
+                starRating.innerText = "⭐⭐⭐⭐";
+                messageEl.innerText = "Superb spelling work! You knew precisely when roots were supposed to carry an 'e' and when to add '-ing'. Outstanding! 🐟🌟";
+            } else if (score >= 6) {
+                starRating.innerText = "⭐⭐⭐";
+                messageEl.innerText = "Good job! Remember: when you work backward, verbs like 'having' and 'writing' get their missing silent 'e' restored on their base form!";
+            } else {
+                starRating.innerText = "⭐⭐";
+                messageEl.innerText = "Keep on diving! Practice makes progress. Silent 'e' drops before adding '-ing', and returns when retrieving the base word. Try again!";
+            }
+        }
+
+        // Initialize ambient float bubbles onload
+        window.onload = function() {
+            createAmbientBubbles();
+        };
+    </script>
+</body>
+</html>
